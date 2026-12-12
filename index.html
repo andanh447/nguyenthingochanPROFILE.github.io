@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NG HÂN PROFILE — 4K HDR Starry Suburban Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Orbitron & Dancing Script -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@300;400;600;800&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tone.js for Fallback Synth / Visualizer Enhancement -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        :root {
+            --rgb-speed: 4s;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000000;
+            font-family: 'Inter', sans-serif;
+            color: #ffffff;
+        }
+
+        /* =========================================
+           1. INTRO SCREEN (PURE BLACK #000000 + RGB)
+           ========================================= */
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: #000000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.1s;
+        }
+
+        #intro-overlay.hidden-intro {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .intro-char {
+            display: inline-block;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            opacity: 0;
+            transform: translateY(18px) scale(0.85);
+            animation: charReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+                       rgbTextFlow 3.5s linear infinite;
+            background: linear-gradient(
+                90deg,
+                #ff0055,
+                #ff9900,
+                #ffee00,
+                #00ff88,
+                #00ddff,
+                #8844ff,
+                #ff00cc,
+                #ff0055
+            );
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 22px rgba(255, 255, 255, 0.12);
+        }
+
+        @keyframes charReveal {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes rgbTextFlow {
+            0% { background-position: 0% 50%; filter: drop-shadow(0 0 8px rgba(255, 0, 128, 0.55)); }
+            33% { background-position: 50% 50%; filter: drop-shadow(0 0 10px rgba(0, 255, 200, 0.55)); }
+            66% { background-position: 100% 50%; filter: drop-shadow(0 0 10px rgba(130, 80, 255, 0.55)); }
+            100% { background-position: 0% 50%; filter: drop-shadow(0 0 8px rgba(255, 0, 128, 0.55)); }
+        }
+
+        .enter-btn {
+            position: relative;
+            padding: 0.9rem 2.6rem;
+            border-radius: 9999px;
+            background: #08080c;
+            color: #ffffff;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border: none;
+            z-index: 1;
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: 0 0 28px rgba(0, 230, 255, 0.35), 0 0 50px rgba(255, 0, 150, 0.25);
+        }
+
+        .enter-btn::before {
+            content: "";
+            position: absolute;
+            inset: -3px;
+            border-radius: 9999px;
+            background: conic-gradient(from 0deg, #ff0055, #ffaa00, #00ff99, #00ccff, #aa00ff, #ff0055);
+            animation: spinBorder 2.5s linear infinite;
+            z-index: -2;
+        }
+
+        .enter-btn::after {
+            content: "";
+            position: absolute;
+            inset: 2px;
+            border-radius: 9999px;
+            background: #06060a;
+            z-index: -1;
+        }
+
+        .enter-btn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 0 38px rgba(0, 230, 255, 0.65), 0 0 70px rgba(255, 0, 150, 0.45);
+        }
+
+        .enter-btn:active {
+            transform: scale(0.97);
+        }
+
+        @keyframes spinBorder {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* =========================================
+           2. 4K HDR CANVAS LAYERS
+           ========================================= */
+        #sky-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+        }
+
+        /* =========================================
+           3. CENTER RGB CRYSTAL CIRCLE & BEATING HEART
+           ========================================= */
+        .center-stage {
+            position: fixed;
+            top: 41%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .crystal-container {
+            position: relative;
+            width: 210px;
+            height: 210px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @media (min-width: 640px) {
+            .crystal-container {
+                width: 250px;
+                height: 250px;
+            }
+        }
+
+        .crystal-container:hover {
+            transform: scale(1.05);
+        }
+
+        .crystal-container:active {
+            transform: scale(0.95);
+        }
+
+        /* Infinite Rotating Crystal Rings */
+        .crystal-ring-outer {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            padding: 4px;
+            background: conic-gradient(
+                from 0deg,
+                #ff0055,
+                #ff7700,
+                #ffee00,
+                #00ff88,
+                #00e5ff,
+                #6633ff,
+                #ff00cc,
+                #ff0055
+            );
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: rotateInfinite 6s linear infinite;
+            filter: drop-shadow(0 0 16px rgba(0, 238, 255, 0.7)) drop-shadow(0 0 28px rgba(255, 0, 128, 0.5));
+        }
+
+        .crystal-ring-inner {
+            position: absolute;
+            inset: 14px;
+            border-radius: 50%;
+            border: 2px dashed rgba(255, 255, 255, 0.45);
+            box-shadow:
+                inset 0 0 28px rgba(255, 255, 255, 0.28),
+                0 0 24px rgba(140, 220, 255, 0.45);
+            animation: rotateReverse 10s linear infinite;
+        }
+
+        .crystal-facets {
+            position: absolute;
+            inset: 8px;
+            border-radius: 50%;
+            background: radial-gradient(
+                circle at 30% 25%,
+                rgba(255, 255, 255, 0.25) 0%,
+                rgba(120, 210, 255, 0.08) 38%,
+                rgba(10, 14, 35, 0.45) 75%,
+                rgba(255, 0, 180, 0.15) 100%
+            );
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow:
+                inset 0 4px 18px rgba(255, 255, 255, 0.45),
+                inset 0 -8px 20px rgba(0, 200, 255, 0.35);
+            overflow: hidden;
+        }
+
+        .crystal-facets::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                115deg,
+                transparent 40%,
+                rgba(255, 255, 255, 0.35) 48%,
+                rgba(255, 255, 255, 0.05) 52%,
+                transparent 60%
+            );
+            animation: crystalGlint 4.5s ease-in-out infinite;
+        }
+
+        @keyframes rotateInfinite {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes rotateReverse {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        @keyframes crystalGlint {
+            0%, 100% { transform: translateX(-30%) rotate(0deg); }
+            50% { transform: translateX(30%) rotate(25deg); }
+        }
+
+        /* Beating RGB Glowing Heart */
+        .heart-wrapper {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: heartBeat 1.15s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+        }
+
+        .rgb-heart-svg {
+            width: 86px;
+            height: 86px;
+            animation: heartHueShift 4.5s linear infinite;
+        }
+
+        @media (min-width: 640px) {
+            .rgb-heart-svg {
+                width: 102px;
+                height: 102px;
+            }
+        }
+
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.18); }
+            28% { transform: scale(1.03); }
+            42% { transform: scale(1.14); }
+            70% { transform: scale(1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes heartHueShift {
+            0% { filter: hue-rotate(0deg) drop-shadow(0 0 18px #ff1e6e) drop-shadow(0 0 36px #ff1e6e); }
+            25% { filter: hue-rotate(90deg) drop-shadow(0 0 20px #00ff99) drop-shadow(0 0 38px #00ff99); }
+            50% { filter: hue-rotate(180deg) drop-shadow(0 0 22px #00d9ff) drop-shadow(0 0 42px #00d9ff); }
+            75% { filter: hue-rotate(270deg) drop-shadow(0 0 20px #b347ff) drop-shadow(0 0 38px #b347ff); }
+            100% { filter: hue-rotate(360deg) drop-shadow(0 0 18px #ff1e6e) drop-shadow(0 0 36px #ff1e6e); }
+        }
+
+        .name-badge {
+            margin-top: 0.35rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            letter-spacing: 0.16em;
+            font-size: 1.15rem;
+            background: linear-gradient(90deg, #ffffff, #a5f3fc, #f9a8d4, #fde047, #ffffff);
+            background-size: 250% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: rgbTextFlow 3s linear infinite;
+            text-shadow: 0 2px 15px rgba(255, 255, 255, 0.35);
+        }
+
+        @media (min-width: 640px) {
+            .name-badge {
+                font-size: 1.35rem;
+            }
+        }
+
+        /* =========================================
+           4. LEFT PROFILE BUTTON (INFINITE RGB TEXT)
+           ========================================= */
+        .profile-trigger-btn {
+            position: fixed;
+            top: 1.15rem;
+            left: 1.15rem;
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.65rem 1.2rem;
+            border-radius: 9999px;
+            background: rgba(10, 14, 28, 0.68);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 229, 255, 0.25);
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .profile-trigger-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 10px 32px rgba(0, 0, 0, 0.65), 0 0 24px rgba(255, 0, 170, 0.45);
+        }
+
+        .rgb-running-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 0.9rem;
+            letter-spacing: 0.14em;
+            background: linear-gradient(
+                90deg,
+                #ff0055,
+                #ff9900,
+                #ffee00,
+                #00ff88,
+                #00ddff,
+                #9933ff,
+                #ff0055
+            );
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: infiniteRgbMarquee 1.8s linear infinite;
+        }
+
+        @keyframes infiniteRgbMarquee {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        /* Left Drawer */
+        .left-drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 340px;
+            max-width: 90vw;
+            z-index: 60;
+            background: rgba(9, 12, 24, 0.86);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-right: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 16px 0 48px rgba(0, 0, 0, 0.75);
+            transform: translateX(-105%);
+            transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            padding: 1.35rem;
+            overflow-y: auto;
+        }
+
+        .left-drawer.open {
+            transform: translateX(0);
+        }
+
+        /* =========================================
+           5. RIGHT CONTROL PANEL (GLASSMORPHISM)
+           ========================================= */
+        .control-trigger-btn {
+            position: fixed;
+            top: 1.15rem;
+            right: 1.15rem;
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.15rem;
+            border-radius: 9999px;
+            background: rgba(10, 14, 28, 0.68);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .control-trigger-btn:hover {
+            transform: translateY(-2px);
+            border-color: rgba(125, 211, 252, 0.6);
+            box-shadow: 0 8px 30px rgba(56, 189, 248, 0.35);
+        }
+
+        .right-panel {
+            position: fixed;
+            top: 4.5rem;
+            right: 1.15rem;
+            width: 310px;
+            max-width: calc(100vw - 2.3rem);
+            max-height: calc(100vh - 6rem);
+            z-index: 50;
+            background: rgba(10, 14, 28, 0.78);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 1.25rem;
+            padding: 1.15rem;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75);
+            transform: translateX(120%);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .right-panel.open {
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Custom Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.16);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #38bdf8, #f472b6);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+            border: 2px solid #ffffff;
+        }
+
+        /* Equalizer Bars */
+        .eq-bar {
+            width: 3px;
+            border-radius: 999px;
+            background: linear-gradient(to top, #ec4899, #38bdf8);
+            animation: eqPulse 0.8s ease-in-out infinite alternate;
+        }
+
+        .eq-bar.paused {
+            animation-play-state: paused;
+            height: 4px !important;
+        }
+
+        @keyframes eqPulse {
+            0% { height: 4px; }
+            100% { height: 18px; }
+        }
+
+        /* Toast Notification */
+        #toast-msg {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(120%);
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #fff;
+            padding: 0.6rem 1.25rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        #toast-msg.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================================
+         1. INTRO OVERLAY (#000000 PURE BLACK + LETTER-BY-LETTER RGB)
+         ========================================================= -->
+    <div id="intro-overlay">
+        <div class="text-center max-w-4xl mx-auto">
+            <div id="intro-title-container" class="text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wider leading-tight mb-4 flex flex-wrap justify-center gap-x-3 gap-y-2">
+                <!-- Characters populated via JS for smooth staggered RGB animation -->
+            </div>
+            <p class="text-slate-400 text-xs sm:text-sm tracking-[0.28em] uppercase mb-10 animate-pulse">
+                4K HDR Starry Suburban Night &bull; Interactive Audio Experience
+            </p>
+            <button id="enter-site-btn" class="enter-btn text-sm sm:text-base">
+                <i class="fa-solid fa-sparkles mr-2 text-cyan-300"></i>Vào ngay
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         2. 4K HDR SUBURBAN NIGHT CANVAS
+         ========================================================= -->
+    <canvas id="sky-canvas"></canvas>
+
+    <!-- =========================================================
+         3. TOP LEFT PROFILE TRIGGER BUTTON (INFINITE RGB TEXT)
+         ========================================================= -->
+    <button id="open-profile-btn" class="profile-trigger-btn" aria-label="Mở Profile Ng Hân">
+        <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-400"></span>
+        </span>
+        <span class="rgb-running-text">PROFILE</span>
+        <i class="fa-solid fa-chevron-right text-xs text-white/75"></i>
+    </button>
+
+    <!-- =========================================================
+         4. TOP RIGHT CONTROL PANEL TRIGGER BUTTON
+         ========================================================= -->
+    <button id="toggle-controls-btn" class="control-trigger-btn" aria-label="Tùy chỉnh bầu trời">
+        <i class="fa-solid fa-sliders text-cyan-300 text-sm"></i>
+        <span class="text-xs sm:text-sm font-semibold tracking-wide text-white/95">Tùy chỉnh HDR</span>
+    </button>
+
+    <!-- =========================================================
+         5. CENTER ROTATING RGB CRYSTAL CIRCLE & BEATING HEART
+         ========================================================= -->
+    <div id="center-crystal-trigger" class="center-stage" title="Chạm vào để thả mưa sao băng!">
+        <div class="crystal-container">
+            <div class="crystal-ring-outer"></div>
+            <div class="crystal-facets"></div>
+            <div class="crystal-ring-inner"></div>
+
+            <!-- Glowing Beating RGB Heart + Name -->
+            <div class="heart-wrapper">
+                <svg class="rgb-heart-svg" viewBox="0 0 100 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="heartCoreGrad" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                            <stop offset="30%" stop-color="#ff4d94"/>
+                            <stop offset="75%" stop-color="#e6005c"/>
+                            <stop offset="100%" stop-color="#800033"/>
+                        </radialGradient>
+                    </defs>
+                    <path d="M50 84.5C50 84.5 7 57.2 7 28.5C7 14.8 17.8 4.5 30.8 4.5C39.2 4.5 46.5 9.1 50 15.8C53.5 9.1 60.8 4.5 69.2 4.5C82.2 4.5 93 14.8 93 28.5C93 57.2 50 84.5 50 84.5Z"
+                          fill="url(#heartCoreGrad)"
+                          stroke="rgba(255,255,255,0.75)"
+                          stroke-width="2"/>
+                    <!-- Crystal highlight reflection -->
+                    <path d="M22 22C24 14 31 11 36 12" stroke="rgba(255,255,255,0.85)" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+                <span class="name-badge">NG HÂN</span>
+            </div>
+        </div>
+        <div class="mt-3 px-3.5 py-1 rounded-full bg-black/35 backdrop-blur-md border border-white/15 text-[11px] text-cyan-200/90 tracking-wider animate-pulse">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1 text-pink-400"></i>Chạm trái tim thả mưa sao băng
+        </div>
+    </div>
+
+    <!-- =========================================================
+         6. LEFT PROFILE DRAWER (SOCIAL LINKS + AUTO MP3 PLAYER)
+         ========================================================= -->
+    <div id="drawer-backdrop" class="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300"></div>
+
+    <aside id="left-profile-drawer" class="left-drawer">
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-4 border-b border-white/15">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full p-[2px] bg-gradient-to-tr from-pink-500 via-cyan-400 to-purple-500">
+                    <div class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center font-bold text-sm text-white">
+                        NH
+                    </div>
+                </div>
+                <div>
+                    <h2 class="font-bold text-base tracking-wide text-white flex items-center gap-1.5">
+                        NG HÂN <i class="fa-solid fa-circle-check text-cyan-400 text-xs"></i>
+                    </h2>
+                    <p class="text-xs text-slate-400">Starry Suburban Space ✨</p>
+                </div>
+            </div>
+            <button id="close-profile-btn" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Social Links Section -->
+        <div class="mt-5 space-y-3.5">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-300/80">
+                Kết nối trực tiếp với Hănn
+            </p>
+
+            <!-- FACEBOOK CARD & DIRECT APP DEEP LINK -->
+            <div class="p-3.5 rounded-2xl bg-gradient-to-br from-blue-600/20 to-indigo-900/30 border border-blue-400/30 hover:border-blue-400/60 transition">
+                <div class="flex items-center justify-between mb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-600/40">
+                            <i class="fa-brands fa-facebook-f text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-white">FACEBOOK</div>
+                            <div class="text-[11px] text-blue-200/80">Trang cá nhân chính thức</div>
+                        </div>
+                    </div>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">App Link</span>
+                </div>
+                <a id="fb-direct-btn"
+                   href="https://www.facebook.com/share/1A9yNKY8uA/?mibextid=wwXIfr"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 transition active:scale-95">
+                    <i class="fa-brands fa-facebook"></i>
+                    <span>FACEBOOK CỦA HĂNN</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                </a>
+            </div>
+
+            <!-- TIKTOK CARD & DIRECT APP DEEP LINK -->
+            <div class="p-3.5 rounded-2xl bg-gradient-to-br from-pink-600/20 via-slate-900/50 to-cyan-600/20 border border-pink-400/30 hover:border-cyan-400/60 transition">
+                <div class="flex items-center justify-between mb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-black border border-white/20 flex items-center justify-center text-white shadow-lg">
+                            <i class="fa-brands fa-tiktok text-lg text-cyan-300"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-white">TIKTOK</div>
+                            <div class="text-[11px] text-pink-200/85 font-mono">@ntnh_1512</div>
+                        </div>
+                    </div>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-400/30">@ntnh_1512</span>
+                </div>
+                <a id="tiktok-direct-btn"
+                   href="https://www.tiktok.com/@ntnh_1512"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-pink-600 via-rose-600 to-cyan-600 hover:brightness-110 text-white font-bold text-xs tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-pink-600/30 transition active:scale-95">
+                    <i class="fa-brands fa-tiktok"></i>
+                    <span>TIKTOK CỦA HĂNN</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- MP3 Music Player Section -->
+        <div class="mt-6 pt-5 border-t border-white/15">
+            <div class="flex items-center justify-between mb-3">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-pink-300/90">
+                    Trình phát nhạc nền
+                </p>
+                <div class="flex items-end gap-1 h-4" id="eq-visualizer">
+                    <span class="eq-bar" style="animation-delay: 0.0s"></span>
+                    <span class="eq-bar" style="animation-delay: 0.2s"></span>
+                    <span class="eq-bar" style="animation-delay: 0.4s"></span>
+                    <span class="eq-bar" style="animation-delay: 0.1s"></span>
+                    <span class="eq-bar" style="animation-delay: 0.3s"></span>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white/5 border border-white/15 shadow-inner">
+                <div class="flex items-center gap-3 mb-3">
+                    <div id="disc-art" class="w-12 h-12 rounded-full bg-gradient-to-tr from-pink-500 via-purple-600 to-cyan-400 p-0.5 flex-shrink-0 animate-spin" style="animation-duration: 6s;">
+                        <div class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center">
+                            <i class="fa-solid fa-music text-pink-400 text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-extrabold text-white truncate">
+                            NGÂY THER (Thiên Sứ Điện Tử Remix)
+                        </div>
+                        <div class="text-[11px] text-cyan-300/90 truncate mt-0.5">
+                            prod. Renard 狐
+                        </div>
+                        <div id="audio-status-label" class="text-[10px] text-emerald-400 mt-0.5">
+                            Sẵn sàng phát tự động
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="mb-3">
+                    <input type="range" id="music-progress" min="0" max="100" value="0" class="w-full cursor-pointer">
+                    <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-mono">
+                        <span id="current-time">00:00</span>
+                        <span id="total-duration">03:18</span>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex items-center justify-between gap-2">
+                    <button id="play-pause-btn" class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-pink-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md hover:brightness-110 transition">
+                        <i id="play-pause-icon" class="fa-solid fa-pause"></i>
+                        <span id="play-pause-text">Đang phát</span>
+                    </button>
+                    <button id="mute-btn" class="w-10 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition" title="Tắt/Bật tiếng">
+                        <i id="mute-icon" class="fa-solid fa-volume-high text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-auto pt-6 text-center text-[11px] text-slate-500">
+            &copy; 2026 NG HÂN &bull; 4K HDR Starry Night
+        </div>
+    </aside>
+
+    <!-- =========================================================
+         7. RIGHT CONTROL PANEL (REAL-TIME COLORS & SPEEDS)
+         ========================================================= -->
+    <aside id="right-control-panel" class="right-panel">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/15">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-2">
+                <i class="fa-solid fa-wand-sparkles"></i> Điều khiển Bầu Trời
+            </h3>
+            <button id="reset-controls-btn" class="text-[11px] text-slate-300 hover:text-white underline">
+                Mặc định
+            </button>
+        </div>
+
+        <!-- COLOR PICKERS -->
+        <div class="space-y-3 mb-4">
+            <p class="text-[11px] font-semibold text-slate-300 uppercase tracking-wider">Bảng màu 4K HDR</p>
+
+            <!-- Star Color -->
+            <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                    <span class="text-slate-200"><i class="fa-solid fa-star text-yellow-300 mr-1.5"></i>Màu vì sao</span>
+                    <span id="star-color-label" class="text-cyan-300 font-mono text-[11px]">Trắng Pha Lê</span>
+                </div>
+                <div class="flex items-center gap-2" id="star-color-swatches">
+                    <button data-color="#ffffff" data-name="Trắng Pha Lê" class="w-6 h-6 rounded-full bg-white border-2 border-cyan-400 scale-110 transition"></button>
+                    <button data-color="#7dd3fc" data-name="Xanh Băng" class="w-6 h-6 rounded-full bg-sky-300 border border-white/40 transition"></button>
+                    <button data-color="#fde047" data-name="Vàng Kim" class="w-6 h-6 rounded-full bg-yellow-300 border border-white/40 transition"></button>
+                    <button data-color="#f9a8d4" data-name="Hồng Phấn" class="w-6 h-6 rounded-full bg-pink-300 border border-white/40 transition"></button>
+                    <button data-color="rgb" data-name="Đa Sắc RGB" class="w-6 h-6 rounded-full bg-gradient-to-tr from-pink-500 via-emerald-400 to-cyan-400 border border-white/40 transition"></button>
+                </div>
+            </div>
+
+            <!-- Meteor Color -->
+            <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                    <span class="text-slate-200"><i class="fa-solid fa-meteor text-cyan-400 mr-1.5"></i>Màu sao băng</span>
+                    <span id="meteor-color-label" class="text-cyan-300 font-mono text-[11px]">Xanh Ngọc</span>
+                </div>
+                <div class="flex items-center gap-2" id="meteor-color-swatches">
+                    <button data-color="#67e8f9" data-name="Xanh Ngọc" class="w-6 h-6 rounded-full bg-cyan-300 border-2 border-white scale-110 transition"></button>
+                    <button data-color="#f472b6" data-name="Hồng Neon" class="w-6 h-6 rounded-full bg-pink-400 border border-white/40 transition"></button>
+                    <button data-color="#c084fc" data-name="Tím Ngân Hà" class="w-6 h-6 rounded-full bg-purple-400 border border-white/40 transition"></button>
+                    <button data-color="#fde047" data-name="Vàng Sao Chổi" class="w-6 h-6 rounded-full bg-yellow-300 border border-white/40 transition"></button>
+                    <button data-color="rgb" data-name="Cầu Vồng RGB" class="w-6 h-6 rounded-full bg-gradient-to-tr from-rose-500 via-amber-300 to-cyan-400 border border-white/40 transition"></button>
+                </div>
+            </div>
+
+            <!-- Cloud Color -->
+            <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                    <span class="text-slate-200"><i class="fa-solid fa-cloud text-indigo-300 mr-1.5"></i>Màu đám mây</span>
+                    <span id="cloud-color-label" class="text-cyan-300 font-mono text-[11px]">Trắng Bạc</span>
+                </div>
+                <div class="flex items-center gap-2" id="cloud-color-swatches">
+                    <button data-color="#f8fafc" data-name="Trắng Bạc" class="w-6 h-6 rounded-full bg-slate-50 border-2 border-cyan-400 scale-110 transition"></button>
+                    <button data-color="#bae6fd" data-name="Xanh Đêm" class="w-6 h-6 rounded-full bg-sky-200 border border-white/40 transition"></button>
+                    <button data-color="#fbcfe8" data-name="Hồng Hoàng Hôn" class="w-6 h-6 rounded-full bg-pink-200 border border-white/40 transition"></button>
+                    <button data-color="#ddd6fe" data-name="Tím Sương Mù" class="w-6 h-6 rounded-full bg-violet-200 border border-white/40 transition"></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SPEED SLIDERS -->
+        <div class="space-y-3 pt-3 border-t border-white/15">
+            <p class="text-[11px] font-semibold text-slate-300 uppercase tracking-wider">Tốc độ chuyển động</p>
+
+            <!-- Meteor Speed -->
+            <div>
+                <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-200">Tốc độ sao băng</span>
+                    <span id="meteor-speed-val" class="text-pink-300 font-mono">1.0x</span>
+                </div>
+                <input type="range" id="meteor-speed-slider" min="0.2" max="3.0" step="0.1" value="1.0">
+            </div>
+
+            <!-- Cloud Speed -->
+            <div>
+                <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-200">Tốc độ mây trôi</span>
+                    <span id="cloud-speed-val" class="text-cyan-300 font-mono">1.0x</span>
+                </div>
+                <input type="range" id="cloud-speed-slider" min="0.0" max="3.5" step="0.1" value="1.0">
+            </div>
+
+            <!-- Twinkle Speed -->
+            <div>
+                <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-200">Tốc độ sao lấp lánh</span>
+                    <span id="twinkle-speed-val" class="text-amber-300 font-mono">1.0x</span>
+                </div>
+                <input type="range" id="twinkle-speed-slider" min="0.2" max="3.0" step="0.1" value="1.0">
+            </div>
+        </div>
+
+        <!-- Instant Meteor Shower Button -->
+        <button id="burst-meteors-btn" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white font-bold text-xs tracking-wide shadow-lg hover:brightness-110 transition active:scale-95">
+            <i class="fa-solid fa-meteor mr-1.5"></i>Gọi Mưa Sao Băng Lớn
+        </button>
+    </aside>
+
+    <!-- Toast Feedback -->
+    <div id="toast-msg">✨ Đã thả một trận mưa sao băng cho Ng Hân!</div>
+
+    <!-- Hidden HTML5 Audio Element for MP3 -->
+    <audio id="bg-mp3-player" loop preload="auto" crossorigin="anonymous">
+        <!-- Primary melodic chill electronic remix stream + resilient Tone.js fallback -->
+        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        /**
+         * ============================================================================
+         * NG HÂN PROFILE — 4K HDR STARRY SUBURBAN EDITION
+         * Complete Interactive Canvas Engine, Intro Animation, Social Deep Links & Audio
+         * ============================================================================
+         */
+
+        // ----------------------------------------------------------------------------
+        // 1. INTRO OVERLAY: LETTER-BY-LETTER RGB REVEAL
+        // ----------------------------------------------------------------------------
+        (function initIntroText() {
+            const phrase = "WELCOME TO NG HÂN PROFILE";
+            const container = document.getElementById("intro-title-container");
+            const words = phrase.split(" ");
+            let charIndex = 0;
+
+            words.forEach((word) => {
+                const wordSpan = document.createElement("span");
+                wordSpan.className = "inline-block whitespace-nowrap";
+
+                for (let i = 0; i < word.length; i++) {
+                    const ch = word[i];
+                    const span = document.createElement("span");
+                    span.textContent = ch;
+                    span.className = "intro-char";
+                    span.style.animationDelay = `${charIndex * 0.055}s, ${charIndex * 0.12}s`;
+                    wordSpan.appendChild(span);
+                    charIndex++;
+                }
+
+                container.appendChild(wordSpan);
+                charIndex++; // slight pause between words
+            });
+        })();
+
+        // ----------------------------------------------------------------------------
+        // 2. REAL-TIME CONFIGURATION STATE
+        // ----------------------------------------------------------------------------
+        const config = {
+            starColor: "#ffffff",       // hex or "rgb"
+            meteorColor: "#67e8f9",     // hex or "rgb"
+            cloudColor: "#f8fafc",      // hex
+            meteorSpeed: 1.0,
+            cloudSpeed: 1.0,
+            twinkleSpeed: 1.0
+        };
+
+        // ----------------------------------------------------------------------------
+        // 3. 4K HDR SUBURBAN NIGHT SKY CANVAS ENGINE
+        // ----------------------------------------------------------------------------
+        const canvas = document.getElementById("sky-canvas");
+        const ctx = canvas.getContext("2d", { alpha: false });
+
+        let width = 0;
+        let height = 0;
+        let dpr = 1;
+
+        // Scene entity pools
+        let stars = [];
+        let meteors = [];
+        let clouds = [];
+        let fireflies = [];
+        let pineTrees = [];
+        let globalTime = 0;
+
+        function resizeCanvas() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2.5); // crisp 4K HDR scaling
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            buildSceneEntities();
+        }
+
+        function buildSceneEntities() {
+            // 1. Stars (hundreds of 4-point optical diffraction stars + deep field dust)
+            const starCount = Math.min(340, Math.floor((width * height) / 3600));
+            stars = [];
+            for (let i = 0; i < starCount; i++) {
+                const isBrightOptical = Math.random() < 0.24; // 4-point optical spikes
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * (height * 0.82),
+                    radius: isBrightOptical ? (1.6 + Math.random() * 2.1) : (0.5 + Math.random() * 1.2),
+                    isOptical: isBrightOptical,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 0.8 + Math.random() * 2.4,
+                    hueOffset: Math.random() * 360
+                });
+            }
+
+            // 2. Fluffy Clouds
+            const cloudCount = Math.max(6, Math.floor(width / 220));
+            clouds = [];
+            for (let i = 0; i < cloudCount; i++) {
+                clouds.push(createCloud(Math.random() * width));
+            }
+
+            // 3. Fireflies near suburban hills & pine forest
+            const fireflyCount = Math.min(48, Math.floor(width / 26));
+            fireflies = [];
+            for (let i = 0; i < fireflyCount; i++) {
+                fireflies.push({
+                    x: Math.random() * width,
+                    y: height * (0.68 + Math.random() * 0.28),
+                    vx: (Math.random() - 0.5) * 0.45,
+                    vy: (Math.random() - 0.5) * 0.3,
+                    radius: 1.4 + Math.random() * 1.8,
+                    phase: Math.random() * Math.PI * 2,
+                    hue: Math.random() > 0.35 ? 52 : 155 // warm gold & soft emerald glow
+                });
+            }
+
+            // 4. Pine Trees silhouette positions along suburban hills
+            pineTrees = [];
+            const treeStep = 26;
+            for (let x = -20; x <= width + 20; x += treeStep) {
+                const hillY = getHillHeight(x);
+                // Leave a cozy clearing around the house (around 72% width on desktop, 68% on mobile)
+                const houseX = width * 0.72;
+                if (Math.abs(x - houseX) < 75) continue;
+
+                pineTrees.push({
+                    x: x + (Math.random() - 0.5) * 10,
+                    baseY: hillY + 8,
+                    height: 36 + Math.random() * 44,
+                    width: 16 + Math.random() * 12,
+                    layer: Math.random() > 0.45 ? 1 : 0
+                });
+            }
+        }
+
+        function createCloud(startX) {
+            const puffs = [];
+            const puffCount = 5 + Math.floor(Math.random() * 4);
+            const baseScale = 0.75 + Math.random() * 0.65;
+            for (let p = 0; p < puffCount; p++) {
+                puffs.push({
+                    dx: (p - puffCount / 2) * 28 * baseScale,
+                    dy: (Math.sin(p * 1.3) * 10) * baseScale,
+                    r: (24 + Math.random() * 18) * baseScale
+                });
+            }
+            return {
+                x: startX,
+                y: height * (0.12 + Math.random() * 0.36),
+                speed: (0.14 + Math.random() * 0.22),
+                opacity: 0.14 + Math.random() * 0.18,
+                puffs
+            };
+        }
+
+        function spawnMeteor(customX = null, customY = null) {
+            const startX = customX !== null ? customX : (Math.random() * width * 1.25 - width * 0.1);
+            const startY = customY !== null ? customY : (Math.random() * height * 0.35 - 40);
+            const angle = (Math.PI / 5) + (Math.random() * 0.22); // ~36-48 deg diagonal fall
+            const baseSpeed = 9 + Math.random() * 7;
+
+            meteors.push({
+                x: startX,
+                y: startY,
+                vx: Math.cos(angle) * baseSpeed,
+                vy: Math.sin(angle) * baseSpeed,
+                length: 95 + Math.random() * 110,
+                size: 1.6 + Math.random() * 1.6,
+                alpha: 1,
+                hue: Math.random() * 360
+            });
+        }
+
+        function burstMeteorShower(count = 24) {
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    spawnMeteor(
+                        Math.random() * width * 1.15,
+                        Math.random() * height * 0.28 - 20
+                    );
+                }, i * 55);
+            }
+        }
+
+        // Suburban hill contour math
+        function getHillHeight(x) {
+            const normalized = x / Math.max(width, 1);
+            return height * 0.80
+                - Math.sin(normalized * Math.PI * 1.35 + 0.4) * (height * 0.065)
+                - Math.cos(normalized * Math.PI * 2.6) * (height * 0.022);
+        }
+
+        // Helper: hex to rgb
+        function hexToRgb(hex) {
+            const clean = hex.replace("#", "");
+            const num = parseInt(clean, 16);
+            return {
+                r: (num >> 16) & 255,
+                g: (num >> 8) & 255,
+                b: num & 255
+            };
+        }
+
+        // ----------------------------------------------------------------------------
+        // RENDERING LAYERS (4K HDR DEPTH & BLOOM)
+        // ----------------------------------------------------------------------------
+        function drawSkyAndMilkyWay() {
+            // 1. Deep HDR Night Sky Gradient
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+            skyGrad.addColorStop(0.0, "#02040d");
+            skyGrad.addColorStop(0.32, "#060d24");
+            skyGrad.addColorStop(0.65, "#0d1b3e");
+            skyGrad.addColorStop(0.88, "#16264d");
+            skyGrad.addColorStop(1.0, "#090f24");
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            // 2. Diagonal Milky Way Galactic Band
+            ctx.save();
+            ctx.translate(width * 0.5, height * 0.36);
+            ctx.rotate(-0.46);
+
+            const milkyGrad = ctx.createLinearGradient(0, -height * 0.28, 0, height * 0.28);
+            milkyGrad.addColorStop(0.0, "rgba(15, 23, 42, 0)");
+            milkyGrad.addColorStop(0.28, "rgba(88, 130, 235, 0.09)");
+            milkyGrad.addColorStop(0.45, "rgba(192, 132, 252, 0.16)");
+            milkyGrad.addColorStop(0.50, "rgba(224, 242, 254, 0.22)");
+            milkyGrad.addColorStop(0.56, "rgba(244, 114, 182, 0.14)");
+            milkyGrad.addColorStop(0.75, "rgba(56, 189, 248, 0.07)");
+            milkyGrad.addColorStop(1.0, "rgba(15, 23, 42, 0)");
+
+            ctx.fillStyle = milkyGrad;
+            ctx.fillRect(-width * 1.2, -height * 0.3, width * 2.4, height * 0.6);
+
+            // Galactic core nebula glow
+            const coreGlow = ctx.createRadialGradient(0, 0, 10, 0, 0, width * 0.45);
+            coreGlow.addColorStop(0, "rgba(255, 245, 235, 0.14)");
+            coreGlow.addColorStop(0.45, "rgba(147, 197, 253, 0.08)");
+            coreGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+            ctx.fillStyle = coreGlow;
+            ctx.fillRect(-width, -height * 0.3, width * 2, height * 0.6);
+            ctx.restore();
+        }
+
+        function drawStars(dt) {
+            for (let i = 0; i < stars.length; i++) {
+                const s = stars[i];
+                s.phase += dt * s.speed * config.twinkleSpeed;
+                const twinkle = 0.42 + 0.58 * ((Math.sin(s.phase) + 1) * 0.5);
+
+                let colorStr;
+                if (config.starColor === "rgb") {
+                    const hue = (s.hueOffset + globalTime * 45) % 360;
+                    colorStr = `hsla(${hue}, 95%, 78%, ${twinkle})`;
+                } else {
+                    const rgb = hexToRgb(config.starColor);
+                    colorStr = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${twinkle})`;
+                }
+
+                ctx.save();
+                ctx.translate(s.x, s.y);
+
+                // Soft HDR halo
+                const haloRadius = s.radius * (s.isOptical ? 4.8 : 2.6);
+                const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, haloRadius);
+                halo.addColorStop(0, colorStr);
+                halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+                ctx.fillStyle = halo;
+                ctx.beginPath();
+                ctx.arc(0, 0, haloRadius, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 4-Point Optical Diffraction Spikes
+                if (s.isOptical) {
+                    const spikeLen = s.radius * (4.2 + twinkle * 4.5);
+                    ctx.strokeStyle = colorStr;
+                    ctx.lineWidth = Math.max(0.8, s.radius * 0.42);
+                    ctx.lineCap = "round";
+
+                    ctx.beginPath();
+                    // Horizontal spike
+                    ctx.moveTo(-spikeLen, 0);
+                    ctx.lineTo(spikeLen, 0);
+                    // Vertical spike
+                    ctx.moveTo(0, -spikeLen);
+                    ctx.lineTo(0, spikeLen);
+                    ctx.stroke();
+
+                    // Bright white pinpoint core
+                    ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, twinkle + 0.25)})`;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, s.radius * 0.65, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+        }
+
+        function drawClouds(dt) {
+            const rgb = hexToRgb(config.cloudColor);
+
+            for (let i = 0; i < clouds.length; i++) {
+                const c = clouds[i];
+                c.x += c.speed * config.cloudSpeed * (dt * 60);
+                if (c.x - 180 > width) {
+                    c.x = -180;
+                }
+
+                ctx.save();
+                ctx.translate(c.x, c.y);
+
+                for (let p = 0; p < c.puffs.length; p++) {
+                    const puff = c.puffs[p];
+                    const grad = ctx.createRadialGradient(
+                        puff.dx, puff.dy - puff.r * 0.2, puff.r * 0.1,
+                        puff.dx, puff.dy, puff.r
+                    );
+                    grad.addColorStop(0, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${c.opacity})`);
+                    grad.addColorStop(0.65, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${c.opacity * 0.45})`);
+                    grad.addColorStop(1, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0)`);
+
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(puff.dx, puff.dy, puff.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+        }
+
+        function drawMeteors(dt) {
+            // Ensure continuous non-stop meteor shower
+            if (meteors.length < 7 && Math.random() < 0.18 * config.meteorSpeed) {
+                spawnMeteor();
+            }
+
+            for (let i = meteors.length - 1; i >= 0; i--) {
+                const m = meteors[i];
+                const speedMult = config.meteorSpeed * (dt * 60);
+                m.x += m.vx * speedMult;
+                m.y += m.vy * speedMult;
+
+                const norm = Math.hypot(m.vx, m.vy) || 1;
+                const tailX = m.x - (m.vx / norm) * m.length;
+                const tailY = m.y - (m.vy / norm) * m.length;
+
+                let headColor, midColor;
+                if (config.meteorColor === "rgb") {
+                    const hue = (m.hue + globalTime * 120) % 360;
+                    headColor = `hsla(${hue}, 100%, 82%, 1)`;
+                    midColor = `hsla(${(hue + 50) % 360}, 95%, 60%, 0.45)`;
+                } else {
+                    const rgb = hexToRgb(config.meteorColor);
+                    headColor = `rgba(255, 255, 255, 1)`;
+                    midColor = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.55)`;
+                }
+
+                const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+                grad.addColorStop(0, headColor);
+                grad.addColorStop(0.25, midColor);
+                grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+                ctx.save();
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = m.size;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(m.x, m.y);
+                ctx.lineTo(tailX, tailY);
+                ctx.stroke();
+
+                // Glowing meteor head
+                ctx.fillStyle = "#ffffff";
+                ctx.shadowColor = midColor;
+                ctx.shadowBlur = 14;
+                ctx.beginPath();
+                ctx.arc(m.x, m.y, m.size * 1.15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                if (m.x - m.length > width || m.y - m.length > height) {
+                    meteors.splice(i, 1);
+                }
+            }
+        }
+
+        function drawSuburbanLandscape() {
+            // 1. Distant Mountain Ridge
+            ctx.beginPath();
+            ctx.moveTo(0, height);
+            for (let x = 0; x <= width; x += 20) {
+                const y = height * 0.74 - Math.sin(x * 0.004 + 1.2) * 35 - Math.cos(x * 0.009) * 18;
+                ctx.lineTo(x, y);
+            }
+            ctx.lineTo(width, height);
+            ctx.closePath();
+            ctx.fillStyle = "#081026";
+            ctx.fill();
+
+            // 2. Back Layer Pine Trees
+            pineTrees.forEach(tree => {
+                if (tree.layer === 0) drawPineTree(tree.x, tree.baseY, tree.width, tree.height, "#060c1d");
+            });
+
+            // 3. Rolling Suburban Hills
+            ctx.beginPath();
+            ctx.moveTo(0, height);
+            for (let x = 0; x <= width; x += 12) {
+                ctx.lineTo(x, getHillHeight(x));
+            }
+            ctx.lineTo(width, height);
+            ctx.closePath();
+
+            const hillGrad = ctx.createLinearGradient(0, height * 0.72, 0, height);
+            hillGrad.addColorStop(0, "#0b152e");
+            hillGrad.addColorStop(0.5, "#060b19");
+            hillGrad.addColorStop(1, "#03050c");
+            ctx.fillStyle = hillGrad;
+            ctx.fill();
+
+            // 4. Cozy Suburban House with Warm Golden Windows
+            const houseX = width * 0.72;
+            const houseY = getHillHeight(houseX) + 4;
+            drawCozyHouse(houseX, houseY);
+
+            // 5. Foreground Pine Forest
+            pineTrees.forEach(tree => {
+                if (tree.layer === 1) drawPineTree(tree.x, tree.baseY + 6, tree.width * 1.12, tree.height * 1.12, "#040814");
+            });
+        }
+
+        function drawPineTree(x, baseY, w, h, color) {
+            ctx.fillStyle = color;
+            const tiers = 3;
+            for (let t = 0; t < tiers; t++) {
+                const tierBottom = baseY - (t * h * 0.24);
+                const tierTop = tierBottom - (h * 0.46);
+                const tierHalfW = (w * 0.55) * (1 - t * 0.22);
+
+                ctx.beginPath();
+                ctx.moveTo(x, tierTop);
+                ctx.lineTo(x - tierHalfW, tierBottom);
+                ctx.lineTo(x + tierHalfW, tierBottom);
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+
+        function drawCozyHouse(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Warm ambient spill onto grass
+            const lawnGlow = ctx.createRadialGradient(0, 0, 5, 0, 0, 115);
+            lawnGlow.addColorStop(0, "rgba(255, 195, 75, 0.24)");
+            lawnGlow.addColorStop(0.6, "rgba(255, 160, 40, 0.08)");
+            lawnGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+            ctx.fillStyle = lawnGlow;
+            ctx.beginPath();
+            ctx.arc(0, 0, 115, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Chimney
+            ctx.fillStyle = "#080c1a";
+            ctx.fillRect(16, -54, 9, 22);
+
+            // Subtle chimney smoke puffs
+            const smokeOffset = (globalTime * 14) % 24;
+            ctx.fillStyle = `rgba(200, 215, 255, ${0.14 * (1 - smokeOffset / 24)})`;
+            ctx.beginPath();
+            ctx.arc(20 + Math.sin(globalTime * 2) * 3, -58 - smokeOffset, 4 + smokeOffset * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Main House Body
+            ctx.fillStyle = "#090e20";
+            ctx.fillRect(-34, -34, 68, 34);
+
+            // Pitched Roof
+            ctx.beginPath();
+            ctx.moveTo(-42, -33);
+            ctx.lineTo(0, -60);
+            ctx.lineTo(42, -33);
+            ctx.closePath();
+            ctx.fillStyle = "#050814";
+            ctx.fill();
+
+            // Warm Golden Glowing Windows
+            const flicker = 0.92 + Math.sin(globalTime * 5) * 0.06;
+            ctx.shadowColor = "rgba(255, 190, 60, 0.95)";
+            ctx.shadowBlur = 18;
+            ctx.fillStyle = `rgba(255, 212, 102, ${flicker})`;
+
+            // Left Window
+            ctx.fillRect(-23, -24, 13, 13);
+            // Right Window
+            ctx.fillRect(10, -24, 13, 13);
+            // Attic Round Window
+            ctx.beginPath();
+            ctx.arc(0, -43, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Window Panes (crossbars)
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = "#090e20";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(-16.5, -24); ctx.lineTo(-16.5, -11);
+            ctx.moveTo(-23, -17.5); ctx.lineTo(-10, -17.5);
+            ctx.moveTo(16.5, -24); ctx.lineTo(16.5, -11);
+            ctx.moveTo(10, -17.5); ctx.lineTo(23, -17.5);
+            ctx.stroke();
+
+            // Cozy Door
+            ctx.fillStyle = "#161e38";
+            ctx.fillRect(-5, -19, 10, 19);
+
+            ctx.restore();
+        }
+
+        function drawFireflies(dt) {
+            for (let i = 0; i < fireflies.length; i++) {
+                const f = fireflies[i];
+                f.phase += dt * 2.6;
+                f.x += f.vx + Math.sin(f.phase * 0.7) * 0.25;
+                f.y += f.vy + Math.cos(f.phase * 0.5) * 0.18;
+
+                if (f.x < 0) f.x = width;
+                if (f.x > width) f.x = 0;
+                if (f.y < height * 0.65) f.y = height * 0.95;
+                if (f.y > height * 0.98) f.y = height * 0.70;
+
+                const glowAlpha = 0.2 + 0.8 * ((Math.sin(f.phase) + 1) * 0.5);
+                const r = f.radius * 5.5;
+                const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+                grad.addColorStop(0, `hsla(${f.hue}, 100%, 75%, ${glowAlpha})`);
+                grad.addColorStop(0.4, `hsla(${f.hue}, 100%, 55%, ${glowAlpha * 0.45})`);
+                grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Main 60/120fps Animation Loop
+        let lastFrameTime = performance.now();
+        function animateLoop(now) {
+            const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+            lastFrameTime = now;
+            globalTime += dt;
+
+            drawSkyAndMilkyWay();
+            drawStars(dt);
+            drawClouds(dt);
+            drawMeteors(dt);
+            drawSuburbanLandscape();
+            drawFireflies(dt);
+
+            requestAnimationFrame(animateLoop);
+        }
+
+        // ----------------------------------------------------------------------------
+        // 4. AUTO MP3 PLAYER + TONE.JS ELECTRONIC REMIX SYNTH FALLBACK
+        // ----------------------------------------------------------------------------
+        const audioEl = document.getElementById("bg-mp3-player");
+        const playPauseBtn = document.getElementById("play-pause-btn");
+        const playPauseIcon = document.getElementById("play-pause-icon");
+        const playPauseText = document.getElementById("play-pause-text");
+        const muteBtn = document.getElementById("mute-btn");
+        const muteIcon = document.getElementById("mute-icon");
+        const progressSlider = document.getElementById("music-progress");
+        const currentTimeEl = document.getElementById("current-time");
+        const totalDurationEl = document.getElementById("total-duration");
+        const audioStatusLabel = document.getElementById("audio-status-label");
+        const discArt = document.getElementById("disc-art");
+        const eqBars = document.querySelectorAll(".eq-bar");
+
+        let isPlaying = false;
+        let usingSynthFallback = false;
+        let synthLoop = null;
+        let synthPad = null;
+        let synthLead = null;
+
+        function formatTime(sec) {
+            if (!isFinite(sec) || sec < 0) return "00:00";
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        }
+
+        function updatePlayerUI(playing) {
+            isPlaying = playing;
+            if (playing) {
+                playPauseIcon.className = "fa-solid fa-pause";
+                playPauseText.textContent = "Đang phát";
+                audioStatusLabel.textContent = "Đang phát • Remix 4K Audio";
+                audioStatusLabel.className = "text-[10px] text-emerald-400 mt-0.5";
+                discArt.style.animationPlayState = "running";
+                eqBars.forEach(b => b.classList.remove("paused"));
+            } else {
+                playPauseIcon.className = "fa-solid fa-play";
+                playPauseText.textContent = "Tiếp tục";
+                audioStatusLabel.textContent = "Đã tạm dừng";
+                audioStatusLabel.className = "text-[10px] text-amber-300 mt-0.5";
+                discArt.style.animationPlayState = "paused";
+                eqBars.forEach(b => b.classList.add("paused"));
+            }
+        }
+
+        // Resilient Tone.js Electronic Chill Remix generator in case external MP3 stream is blocked
+        async function startToneRemixFallback() {
+            try {
+                await Tone.start();
+                if (!synthLoop) {
+                    const reverb = new Tone.Reverb({ decay: 3.2, wet: 0.45 }).toDestination();
+                    synthPad = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.25, decay: 0.4, sustain: 0.5, release: 1.2 },
+                        volume: -14
+                    }).connect(reverb);
+
+                    synthLead = new Tone.Synth({
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.02, decay: 0.2, sustain: 0.2, release: 0.6 },
+                        volume: -10
+                    }).connect(reverb);
+
+                    const chords = [
+                        ["F4", "A4", "C5", "E5"],
+                        ["E4", "G4", "B4", "D5"],
+                        ["A3", "C4", "E4", "G4"],
+                        ["C4", "E4", "G4", "B4"]
+                    ];
+                    const melody = ["E5", "G5", "A5", "G5", "E5", "D5", "C5", "E5"];
+                    let step = 0;
+
+                    synthLoop = new Tone.Loop((time) => {
+                        if (step % 4 === 0) {
+                            const chord = chords[(step / 4) % chords.length];
+                            synthPad.triggerAttackRelease(chord, "1m", time);
+                        }
+                        const note = melody[step % melody.length];
+                        synthLead.triggerAttackRelease(note, "8n", time);
+                        step++;
+                    }, "4n");
+                }
+                Tone.Transport.bpm.value = 116;
+                synthLoop.start(0);
+                Tone.Transport.start();
+                usingSynthFallback = true;
+                updatePlayerUI(true);
+            } catch (err) {
+                console.warn("Audio fallback info:", err);
+            }
+        }
+
+        async function startAutoMusic() {
+            audioEl.volume = 0.75;
+            try {
+                await audioEl.play();
+                updatePlayerUI(true);
+            } catch (err) {
+                // If MP3 fails or needs synth fallback
+                await startToneRemixFallback();
+            }
+        }
+
+        playPauseBtn.addEventListener("click", async () => {
+            if (isPlaying) {
+                if (usingSynthFallback && typeof Tone !== "undefined") {
+                    Tone.Transport.pause();
+                } else {
+                    audioEl.pause();
+                }
+                updatePlayerUI(false);
+            } else {
+                if (usingSynthFallback && typeof Tone !== "undefined") {
+                    await Tone.start();
+                    Tone.Transport.start();
+                    updatePlayerUI(true);
+                } else {
+                    try {
+                        await audioEl.play();
+                        updatePlayerUI(true);
+                    } catch (e) {
+                        await startToneRemixFallback();
+                    }
+                }
+            }
+        });
+
+        muteBtn.addEventListener("click", () => {
+            const willMute = !audioEl.muted;
+            audioEl.muted = willMute;
+            if (typeof Tone !== "undefined") {
+                Tone.Destination.mute = willMute;
+            }
+            muteIcon.className = willMute
+                ? "fa-solid fa-volume-xmark text-rose-400 text-xs"
+                : "fa-solid fa-volume-high text-xs";
+        });
+
+        audioEl.addEventListener("timeupdate", () => {
+            if (audioEl.duration) {
+                const pct = (audioEl.currentTime / audioEl.duration) * 100;
+                progressSlider.value = pct;
+                currentTimeEl.textContent = formatTime(audioEl.currentTime);
+                totalDurationEl.textContent = formatTime(audioEl.duration);
+            }
+        });
+
+        progressSlider.addEventListener("input", (e) => {
+            if (audioEl.duration) {
+                audioEl.currentTime = (e.target.value / 100) * audioEl.duration;
+            }
+        });
+
+        // ----------------------------------------------------------------------------
+        // 5. UI INTERACTIONS, DRAWERS, DEEP LINKS & CONTROLS
+        // ----------------------------------------------------------------------------
+        const introOverlay = document.getElementById("intro-overlay");
+        const enterSiteBtn = document.getElementById("enter-site-btn");
+
+        enterSiteBtn.addEventListener("click", () => {
+            introOverlay.classList.add("hidden-intro");
+            startAutoMusic();
+            burstMeteorShower(16);
+        });
+
+        // Left Profile Drawer
+        const openProfileBtn = document.getElementById("open-profile-btn");
+        const closeProfileBtn = document.getElementById("close-profile-btn");
+        const leftDrawer = document.getElementById("left-profile-drawer");
+        const drawerBackdrop = document.getElementById("drawer-backdrop");
+
+        function openProfileDrawer() {
+            leftDrawer.classList.add("open");
+            drawerBackdrop.classList.remove("hidden");
+            requestAnimationFrame(() => {
+                drawerBackdrop.classList.remove("opacity-0");
+            });
+        }
+
+        function closeProfileDrawer() {
+            leftDrawer.classList.remove("open");
+            drawerBackdrop.classList.add("opacity-0");
+            setTimeout(() => {
+                drawerBackdrop.classList.add("hidden");
+            }, 300);
+        }
+
+        openProfileBtn.addEventListener("click", openProfileDrawer);
+        closeProfileBtn.addEventListener("click", closeProfileDrawer);
+        drawerBackdrop.addEventListener("click", closeProfileDrawer);
+
+        // Mobile Native App Deep-Link Helper for Facebook & TikTok
+        const fbDirectBtn = document.getElementById("fb-direct-btn");
+        const tiktokDirectBtn = document.getElementById("tiktok-direct-btn");
+
+        fbDirectBtn.addEventListener("click", (e) => {
+            const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+            if (isMobile) {
+                e.preventDefault();
+                const webUrl = "https://www.facebook.com/share/1A9yNKY8uA/?mibextid=wwXIfr";
+                window.location.href = `fb://facewebmodal/f?href=${encodeURIComponent(webUrl)}`;
+                setTimeout(() => {
+                    window.open(webUrl, "_blank", "noopener,noreferrer");
+                }, 650);
+            }
+        });
+
+        tiktokDirectBtn.addEventListener("click", (e) => {
+            const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+            if (isMobile) {
+                e.preventDefault();
+                const webUrl = "https://www.tiktok.com/@ntnh_1512";
+                window.location.href = "snssdk1233://user/profile/@ntnh_1512";
+                setTimeout(() => {
+                    window.open(webUrl, "_blank", "noopener,noreferrer");
+                }, 650);
+            }
+        });
+
+        // Right Control Panel
+        const toggleControlsBtn = document.getElementById("toggle-controls-btn");
+        const rightPanel = document.getElementById("right-control-panel");
+
+        toggleControlsBtn.addEventListener("click", () => {
+            rightPanel.classList.toggle("open");
+        });
+
+        // Center Crystal Heart Trigger -> Burst Meteor Shower + Toast
+        const centerTrigger = document.getElementById("center-crystal-trigger");
+        const toastMsg = document.getElementById("toast-msg");
+        let toastTimeout = null;
+
+        function showToast(text) {
+            toastMsg.textContent = text;
+            toastMsg.classList.add("show");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastMsg.classList.remove("show");
+            }, 2400);
+        }
+
+        centerTrigger.addEventListener("click", () => {
+            burstMeteorShower(22);
+            showToast("✨ Đã thả mưa sao băng từ trái tim Ng Hân!");
+        });
+
+        document.getElementById("burst-meteors-btn").addEventListener("click", () => {
+            burstMeteorShower(28);
+            showToast("🌠 Mưa sao băng rực rỡ đang rơi!");
+        });
+
+        // Color Swatch Bindings
+        function setupSwatchGroup(containerId, labelId, configKey) {
+            const container = document.getElementById(containerId);
+            const label = document.getElementById(labelId);
+            const buttons = container.querySelectorAll("button");
+
+            buttons.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    buttons.forEach(b => {
+                        b.classList.remove("border-2", "border-cyan-400", "border-white", "scale-110");
+                        b.classList.add("border", "border-white/40");
+                    });
+                    btn.classList.remove("border", "border-white/40");
+                    btn.classList.add("border-2", "border-cyan-400", "scale-110");
+
+                    config[configKey] = btn.dataset.color;
+                    label.textContent = btn.dataset.name;
+                });
+            });
+        }
+
+        setupSwatchGroup("star-color-swatches", "star-color-label", "starColor");
+        setupSwatchGroup("meteor-color-swatches", "meteor-color-label", "meteorColor");
+        setupSwatchGroup("cloud-color-swatches", "cloud-color-label", "cloudColor");
+
+        // Speed Sliders Bindings
+        const meteorSpeedSlider = document.getElementById("meteor-speed-slider");
+        const meteorSpeedVal = document.getElementById("meteor-speed-val");
+        meteorSpeedSlider.addEventListener("input", (e) => {
+            config.meteorSpeed = parseFloat(e.target.value);
+            meteorSpeedVal.textContent = `${config.meteorSpeed.toFixed(1)}x`;
+        });
+
+        const cloudSpeedSlider = document.getElementById("cloud-speed-slider");
+        const cloudSpeedVal = document.getElementById("cloud-speed-val");
+        cloudSpeedSlider.addEventListener("input", (e) => {
+            config.cloudSpeed = parseFloat(e.target.value);
+            cloudSpeedVal.textContent = `${config.cloudSpeed.toFixed(1)}x`;
+        });
+
+        const twinkleSpeedSlider = document.getElementById("twinkle-speed-slider");
+        const twinkleSpeedVal = document.getElementById("twinkle-speed-val");
+        twinkleSpeedSlider.addEventListener("input", (e) => {
+            config.twinkleSpeed = parseFloat(e.target.value);
+            twinkleSpeedVal.textContent = `${config.twinkleSpeed.toFixed(1)}x`;
+        });
+
+        // Reset Controls
+        document.getElementById("reset-controls-btn").addEventListener("click", () => {
+            config.starColor = "#ffffff";
+            config.meteorColor = "#67e8f9";
+            config.cloudColor = "#f8fafc";
+            config.meteorSpeed = 1.0;
+            config.cloudSpeed = 1.0;
+            config.twinkleSpeed = 1.0;
+
+            meteorSpeedSlider.value = 1.0;
+            meteorSpeedVal.textContent = "1.0x";
+            cloudSpeedSlider.value = 1.0;
+            cloudSpeedVal.textContent = "1.0x";
+            twinkleSpeedSlider.value = 1.0;
+            twinkleSpeedVal.textContent = "1.0x";
+
+            document.querySelector("#star-color-swatches button").click();
+            document.querySelector("#meteor-color-swatches button").click();
+            document.querySelector("#cloud-color-swatches button").click();
+            showToast("🔄 Đã khôi phục cài đặt 4K HDR mặc định");
+        });
+
+        // Tap anywhere on empty sky to spawn a shooting star at cursor/touch
+        canvas.addEventListener("click", (e) => {
+            spawnMeteor(e.clientX - 40, e.clientY - 40);
+        });
+
+        // Initialize on window load
+        window.addEventListener("resize", resizeCanvas);
+        window.onload = function () {
+            resizeCanvas();
+            // Seed initial meteors
+            for (let i = 0; i < 6; i++) spawnMeteor();
+            requestAnimationFrame(animateLoop);
+        };
+    </script>
+</body>
+</html>
